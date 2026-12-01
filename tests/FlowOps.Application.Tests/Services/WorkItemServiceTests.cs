@@ -1,5 +1,7 @@
-﻿using FlowOps.Application.DTOs.WorkItems;
+﻿using FlowOps.Application.Common;
+using FlowOps.Application.DTOs.WorkItems;
 using FlowOps.Application.Interfaces;
+using FlowOps.Application.Queries;
 using FlowOps.Application.Services;
 using FlowOps.Domain.Entities;
 using FlowOps.Domain.Enums;
@@ -9,6 +11,176 @@ namespace FlowOps.Application.Tests.Services
 {
     public class WorkItemServiceTests
     {
+        [Fact]
+        public async Task GetPagedAsync_Should_Return_Paginated_WorkItems()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var parameters = new WorkItemQueryParameters
+            {
+                PageNumber = 2,
+                PageSize = 2
+            };
+
+            var workItems = new List<WorkItem>
+            {
+                new WorkItem(
+                    "Implement authentication",
+                    "Add JWT authentication",
+                    WorkItemPriority.High),
+
+                new WorkItem(
+                    "Implement dashboard",
+                    "Create Angular dashboard",
+                    WorkItemPriority.Medium)
+            };
+
+            var paginatedResult = new PaginatedResult<WorkItem>
+            {
+                Items = workItems,
+                PageNumber = 2,
+                PageSize = 2,
+                TotalCount = 5
+            };
+
+            repositoryMock
+                .Setup(repo => repo.GetPagedAsync(
+                    parameters,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(paginatedResult);
+
+            var service = new WorkItemService(
+                repositoryMock.Object);
+
+            // Act
+            var result = await service.GetPagedAsync(parameters);
+
+            // Assert
+            Assert.Equal(2, result.Items.Count);
+
+            Assert.Equal(workItems[0].Id, result.Items[0].Id);
+            Assert.Equal(workItems[0].Title, result.Items[0].Title);
+            Assert.Equal(workItems[0].Priority, result.Items[0].Priority);
+
+            Assert.Equal(workItems[1].Id, result.Items[1].Id);
+            Assert.Equal(workItems[1].Title, result.Items[1].Title);
+            Assert.Equal(workItems[1].Priority, result.Items[1].Priority);
+
+            Assert.Equal(2, result.PageNumber);
+            Assert.Equal(2, result.PageSize);
+            Assert.Equal(5, result.TotalCount);
+            Assert.Equal(3, result.TotalPages);
+
+            Assert.True(result.HasPreviousPage);
+            Assert.True(result.HasNextPage);
+
+            repositoryMock.Verify(
+                repo => repo.GetPagedAsync(
+                    parameters,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task GetPagedAsync_Should_Return_Empty_Result_When_No_WorkItems_Exist()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var parameters = new WorkItemQueryParameters
+            {
+                PageNumber = 1,
+                PageSize = 10
+            };
+
+            var paginatedResult = new PaginatedResult<WorkItem>
+            {
+                Items = new List<WorkItem>(),
+                PageNumber = 1,
+                PageSize = 10,
+                TotalCount = 0
+            };
+
+            repositoryMock
+                .Setup(repo => repo.GetPagedAsync(
+                    parameters,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(paginatedResult);
+
+            var service = new WorkItemService(
+                repositoryMock.Object);
+
+            // Act
+            var result = await service.GetPagedAsync(parameters);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result.Items);
+
+            Assert.Equal(1, result.PageNumber);
+            Assert.Equal(10, result.PageSize);
+            Assert.Equal(0, result.TotalCount);
+            Assert.Equal(0, result.TotalPages);
+
+            Assert.False(result.HasPreviousPage);
+            Assert.False(result.HasNextPage);
+
+            repositoryMock.Verify(
+                repo => repo.GetPagedAsync(
+                    parameters,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task GetPagedAsync_Should_Forward_QueryParameters_And_CancellationToken()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var parameters = new WorkItemQueryParameters
+            {
+                PageNumber = 1,
+                PageSize = 5,
+                Priority = WorkItemPriority.High,
+                SortBy = "CreatedAt",
+                SortDescending = false
+            };
+
+            using var cancellationTokenSource =
+                new CancellationTokenSource();
+
+            var cancellationToken = cancellationTokenSource.Token;
+
+            repositoryMock
+                .Setup(repo => repo.GetPagedAsync(
+                    parameters,
+                    cancellationToken))
+                .ReturnsAsync(new PaginatedResult<WorkItem>
+                {
+                    Items = new List<WorkItem>(),
+                    PageNumber = 1,
+                    PageSize = 5,
+                    TotalCount = 0
+                });
+
+            var service = new WorkItemService(
+                repositoryMock.Object);
+
+            // Act
+            await service.GetPagedAsync(
+                parameters,
+                cancellationToken);
+
+            // Assert
+            repositoryMock.Verify(
+                repo => repo.GetPagedAsync(
+                    parameters,
+                    cancellationToken),
+                Times.Once);
+        }
+
         [Fact]
         public async Task GetAllAsync_Should_Return_All_WorkItems()
         {

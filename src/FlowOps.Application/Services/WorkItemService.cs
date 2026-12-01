@@ -1,6 +1,8 @@
-﻿using FlowOps.Application.DTOs.WorkItems;
+﻿using FlowOps.Application.Common;
+using FlowOps.Application.DTOs.WorkItems;
 using FlowOps.Application.Interfaces;
 using FlowOps.Application.Mappings;
+using FlowOps.Application.Queries;
 using FlowOps.Domain.Entities;
 using FlowOps.Domain.Enums;
 
@@ -13,6 +15,24 @@ namespace FlowOps.Application.Services
         public WorkItemService(IWorkItemRepository repository)
         {
             _repository = repository;
+        }
+
+        public async Task<PaginatedResult<WorkItemResponse>> GetPagedAsync(WorkItemQueryParameters parameters, CancellationToken cancellationToken = default)
+        {
+            var result = await _repository.GetPagedAsync(
+                parameters,
+                cancellationToken);
+
+            return new PaginatedResult<WorkItemResponse>
+            {
+                Items = result.Items
+                    .Select(item => item.ToResponse())
+                    .ToList(),
+
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount
+            };
         }
 
         public async Task<List<WorkItemResponse>> GetAllAsync(CancellationToken cancellationToken = default)
