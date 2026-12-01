@@ -15,6 +15,16 @@ namespace FlowOps.Application.Services
             _repository = repository;
         }
 
+        public async Task<List<WorkItemResponse>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            var items = await _repository.GetAllAsync(
+                cancellationToken);
+
+            return items
+                .Select(item => item.ToResponse())
+                .ToList();
+        }
+
         public async Task<WorkItemResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         {
             var item = await _repository.GetByIdAsync(

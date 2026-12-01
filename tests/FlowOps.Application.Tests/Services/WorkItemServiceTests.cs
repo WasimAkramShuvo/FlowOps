@@ -10,6 +10,80 @@ namespace FlowOps.Application.Tests.Services
     public class WorkItemServiceTests
     {
         [Fact]
+        public async Task GetAllAsync_Should_Return_All_WorkItems()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItems = new List<WorkItem>
+            {
+                new WorkItem(
+                    "Implement authentication",
+                    "Add JWT authentication",
+                    WorkItemPriority.High),
+
+                new WorkItem(
+                    "Implement dashboard",
+                    "Create Angular dashboard",
+                    WorkItemPriority.Medium)
+            };
+
+            repositoryMock
+                .Setup(repo => repo.GetAllAsync(
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(workItems);
+
+            var service = new WorkItemService(
+                repositoryMock.Object);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.Equal(2, result.Count);
+
+            Assert.Equal(workItems[0].Id, result[0].Id);
+            Assert.Equal(workItems[0].Title, result[0].Title);
+            Assert.Equal(workItems[0].Priority, result[0].Priority);
+
+            Assert.Equal(workItems[1].Id, result[1].Id);
+            Assert.Equal(workItems[1].Title, result[1].Title);
+            Assert.Equal(workItems[1].Priority, result[1].Priority);
+
+            repositoryMock.Verify(
+                repo => repo.GetAllAsync(
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_Empty_List_When_No_WorkItems_Exist()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            repositoryMock
+                .Setup(repo => repo.GetAllAsync(
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<WorkItem>());
+
+            var service = new WorkItemService(
+                repositoryMock.Object);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+
+            repositoryMock.Verify(
+                repo => repo.GetAllAsync(
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
         public async Task GetByIdAsync_Should_Return_WorkItem_When_Found()
         {
             // Arrange
@@ -368,5 +442,66 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()),
                 Times.Never);
         }
+
+        [Fact]
+        public async Task CreateAsync_Should_Save_WorkItem_With_Correct_Properties()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            WorkItem? capturedWorkItem = null;
+
+            repositoryMock
+                .Setup(repo => repo.AddAsync(
+                    It.IsAny<WorkItem>(),
+                    It.IsAny<CancellationToken>()))
+                .Callback<WorkItem, CancellationToken>(
+                    (item, _) => capturedWorkItem = item)
+                .Returns(Task.CompletedTask);
+
+            repositoryMock
+                .Setup(repo => repo.SaveChangesAsync(
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(1);
+
+            var service = new WorkItemService(repositoryMock.Object);
+
+            // Act
+            var request = new CreateWorkItemRequest
+            {
+                Title = "Implement authentication",
+                Description = "Add JWT authentication to FlowOps",
+                Priority = WorkItemPriority.High
+            };
+
+            await service.CreateAsync(request);
+
+            // Assert
+            Assert.NotNull(capturedWorkItem);
+
+            Assert.Equal(
+                "Implement authentication",
+                capturedWorkItem.Title);
+
+            Assert.Equal(
+                "Add JWT authentication to FlowOps",
+                capturedWorkItem.Description);
+
+            Assert.Equal(
+                WorkItemPriority.High,
+                capturedWorkItem.Priority);
+
+            repositoryMock.Verify(
+                repo => repo.AddAsync(
+                    It.IsAny<WorkItem>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            repositoryMock.Verify(
+                repo => repo.SaveChangesAsync(
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
     }
 }
