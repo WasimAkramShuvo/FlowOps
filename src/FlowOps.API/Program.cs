@@ -1,23 +1,25 @@
 using FlowOps.API.ExceptionHandling;
+using FlowOps.Application.Services;
 using FlowOps.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers
+// Infrastructure
 builder.Services.AddInfrastructure(builder.Configuration);
+
+// Application Services
+builder.Services.AddScoped<WorkItemService>();
+
+// Controllers
+builder.Services.AddControllers();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-//Exception Handler
+// Global Exception Handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 var app = builder.Build();
 
