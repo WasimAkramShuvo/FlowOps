@@ -1,10 +1,8 @@
 ﻿
 using FlowOps.Application.Common;
 using FlowOps.Application.DTOs.WorkItems;
-using FlowOps.Application.Interfaces;
-using FlowOps.Application.Mappings;
 using FlowOps.Application.Queries;
-using FlowOps.Domain.Entities;
+using FlowOps.Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlowOps.API.Controllers;
@@ -13,21 +11,21 @@ namespace FlowOps.API.Controllers;
 [Route("api/workitems")]
 public class WorkItemsController : ControllerBase
 {
-    private readonly IWorkItemRepository _repository;
+    private readonly WorkItemService _service;
 
-    public WorkItemsController(IWorkItemRepository repository)
+    public WorkItemsController(WorkItemService service)
     {
-        _repository = repository;
+        _service = service;
     }
 
     [HttpGet("paged")]
     [ProducesResponseType(
-    typeof(PaginatedResult<WorkItem>),
-    StatusCodes.Status200OK)]
+        typeof(PaginatedResult<WorkItemResponse>),
+        StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<PaginatedResult<WorkItem>>> GetPaged(
-    [FromQuery] WorkItemQueryParameters parameters,
-    CancellationToken cancellationToken)
+    public async Task<ActionResult<PaginatedResult<WorkItemResponse>>> GetPaged(
+        [FromQuery] WorkItemQueryParameters parameters,
+        CancellationToken cancellationToken)
     {
         if (parameters.PageNumber < 1)
         {
@@ -55,7 +53,7 @@ public class WorkItemsController : ControllerBase
             });
         }
 
-        var result = await _repository.GetPagedAsync(
+        var result = await _service.GetPagedAsync(
             parameters,
             cancellationToken);
 
@@ -66,11 +64,10 @@ public class WorkItemsController : ControllerBase
     public async Task<ActionResult<List<WorkItemResponse>>> GetAll(
         CancellationToken cancellationToken)
     {
-        var items = await _repository.GetAllAsync(cancellationToken);
+        var items = await _service.GetAllAsync(
+            cancellationToken);
 
-        var response = items.Select(item => item.ToResponse()).ToList();
-
-        return Ok(response);
+        return Ok(items);
     }
 
     [HttpGet("{id:guid}")]
@@ -78,12 +75,14 @@ public class WorkItemsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        var item = await _repository.GetByIdAsync(id, cancellationToken);
+        var item = await _service.GetByIdAsync(
+            id,
+            cancellationToken);
 
         if (item is null)
             return NotFound();
 
-        return Ok(item.ToResponse());
+        return Ok(item);
     }
 
     [HttpPost]
@@ -91,21 +90,14 @@ public class WorkItemsController : ControllerBase
         [FromBody] CreateWorkItemRequest request,
         CancellationToken cancellationToken)
     {
-        var item = new WorkItem(
-            request.Title,
-            request.Description,
-            request.Priority);
-
-        await _repository.AddAsync(
-            item, cancellationToken);
-
-        await _repository.SaveChangesAsync(
+        var item = await _service.CreateAsync(
+            request,
             cancellationToken);
 
         return CreatedAtAction(
             nameof(GetById),
             new { id = item.Id },
-            item.ToResponse());
+            item);
     }
 
     [HttpPut("{id:guid}")]
@@ -114,21 +106,15 @@ public class WorkItemsController : ControllerBase
         [FromBody] UpdateWorkItemRequest request,
         CancellationToken cancellationToken)
     {
-        var item = await _repository.GetByIdAsync(
-            id, cancellationToken);
-
-        if (item is null)
-            return NotFound();
-
-        item.Update(
+        var updated = await _service.UpdateAsync(
+            id,
             request.Title,
             request.Description,
-            request.Priority);
-
-        _repository.Update(item);
-
-        await _repository.SaveChangesAsync(
+            request.Priority,
             cancellationToken);
+
+        if (!updated)
+            return NotFound();
 
         return NoContent();
     }
@@ -139,18 +125,13 @@ public class WorkItemsController : ControllerBase
         [FromBody] ChangeWorkItemStatusRequest request,
         CancellationToken cancellationToken)
     {
-        var item = await _repository.GetByIdAsync(
-            id, cancellationToken);
-
-        if (item is null)
-            return NotFound();
-
-        item.ChangeStatus(request.Status);
-
-        _repository.Update(item);
-
-        await _repository.SaveChangesAsync(
+        var updated = await _service.ChangeStatusAsync(
+            id,
+            request.Status,
             cancellationToken);
+
+        if (!updated)
+            return NotFound();
 
         return NoContent();
     }
@@ -160,16 +141,12 @@ public class WorkItemsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        var item = await _repository.GetByIdAsync(
-            id, cancellationToken);
-
-        if (item is null)
-            return NotFound();
-
-        _repository.Delete(item);
-
-        await _repository.SaveChangesAsync(
+        var deleted = await _service.DeleteAsync(
+            id,
             cancellationToken);
+
+        if (!deleted)
+            return NotFound();
 
         return NoContent();
     }
