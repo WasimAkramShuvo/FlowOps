@@ -5,6 +5,7 @@ using FlowOps.Infrastructure.Authentication;
 using FlowOps.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,7 +21,34 @@ builder.Services.AddControllers();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "FlowOps API",
+        Version = "v1",
+        Description = "Work item and workflow management API."
+    });
+
+    options.AddSecurityDefinition("Bearer",
+        new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Description = "Enter your JWT access token.",
+            In = ParameterLocation.Header,
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT"
+        });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference(
+                "Bearer", document)] = []
+        });
+});
 
 // Global Exception Handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -78,6 +106,9 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Global Exception Handling
+app.UseExceptionHandler();
+
 // Seed Identity roles
 if (!app.Environment.IsEnvironment("Testing"))
 {
@@ -106,17 +137,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.UseExceptionHandler();
-
-//if (app.Environment.IsDevelopment())
-//{
-//    app.MapGet("/api/test/error", () =>
-//    {
-//        throw new InvalidOperationException(
-//            "Testing global exception handling");
-//    });
-//}
 
 app.Run();
 
