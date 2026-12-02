@@ -1,4 +1,5 @@
 ﻿using FlowOps.Application.Common;
+using FlowOps.Application.Common.Constants;
 using FlowOps.Application.DTOs.WorkItems;
 using FlowOps.Domain.Enums;
 using FlowOps.Infrastructure.Persistence;
@@ -17,10 +18,10 @@ public class WorkItemsControllerTests
     private readonly CustomWebApplicationFactory _factory;
 
     public WorkItemsControllerTests(
-        CustomWebApplicationFactory factory)
+    CustomWebApplicationFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
+        _client = factory.CreateAuthenticatedClient(RoleNames.Admin);
     }
 
     [Fact]

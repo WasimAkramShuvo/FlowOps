@@ -1,14 +1,17 @@
 ﻿
 using FlowOps.Application.Common;
+using FlowOps.Application.Common.Constants;
 using FlowOps.Application.DTOs.WorkItems;
 using FlowOps.Application.Queries;
 using FlowOps.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlowOps.API.Controllers;
 
 [ApiController]
 [Route("api/workitems")]
+[Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager + "," + RoleNames.Member)]
 public class WorkItemsController : ControllerBase
 {
     private readonly WorkItemService _service;
@@ -86,6 +89,7 @@ public class WorkItemsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]
     public async Task<ActionResult<WorkItemResponse>> Create(
         [FromBody] CreateWorkItemRequest request,
         CancellationToken cancellationToken)
@@ -101,6 +105,7 @@ public class WorkItemsController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]
     public async Task<IActionResult> Update(
         Guid id,
         [FromBody] UpdateWorkItemRequest request,
@@ -137,6 +142,7 @@ public class WorkItemsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = RoleNames.Admin)]
     public async Task<IActionResult> Delete(
         Guid id,
         CancellationToken cancellationToken)

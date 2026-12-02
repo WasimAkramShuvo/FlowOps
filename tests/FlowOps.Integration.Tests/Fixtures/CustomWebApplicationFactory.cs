@@ -1,4 +1,5 @@
 ﻿using FlowOps.Application.Common.Constants;
+using FlowOps.Application.Interfaces;
 using FlowOps.Infrastructure.Authentication;
 using FlowOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Testcontainers.PostgreSql;
 
@@ -57,6 +59,29 @@ public class CustomWebApplicationFactory
                 options.UseNpgsql(
                     _postgresContainer.GetConnectionString()));
         });
+    }
+
+    public HttpClient CreateAuthenticatedClient(
+    string role = RoleNames.Admin)
+    {
+        using var scope = Services.CreateScope();
+
+        var tokenGenerator = scope.ServiceProvider
+            .GetRequiredService<IJwtTokenGenerator>();
+
+        var userId = Guid.NewGuid();
+
+        var token = tokenGenerator.GenerateToken(
+            userId,
+            $"{userId:N}@flowops.test",
+            new[] { role });
+
+        var client = CreateClient();
+
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        return client;
     }
 
     public async Task InitializeAsync()
