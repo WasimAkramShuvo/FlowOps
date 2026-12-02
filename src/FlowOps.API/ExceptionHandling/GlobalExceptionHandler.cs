@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlowOps.API.ExceptionHandling
@@ -20,19 +21,29 @@ namespace FlowOps.API.ExceptionHandling
         {
             var statusCode = exception switch
             {
-                ArgumentException => StatusCodes.Status400BadRequest,
-                KeyNotFoundException => StatusCodes.Status404NotFound,
-                _ => StatusCodes.Status500InternalServerError
+                ArgumentException =>
+                    StatusCodes.Status400BadRequest,
+
+                UnauthorizedAccessException =>
+                    StatusCodes.Status401Unauthorized,
+
+                KeyNotFoundException =>
+                    StatusCodes.Status404NotFound,
+
+                _ =>
+                    StatusCodes.Status500InternalServerError
             };
 
-            if (statusCode == 500)
+            if (statusCode == StatusCodes.Status500InternalServerError)
             {
-                _logger.LogError(exception,
+                _logger.LogError(
+                    exception,
                     "Unhandled exception occurred.");
             }
             else
             {
-                _logger.LogWarning(exception,
+                _logger.LogWarning(
+                    exception,
                     "Request failed with status {StatusCode}.",
                     statusCode);
             }
@@ -40,18 +51,23 @@ namespace FlowOps.API.ExceptionHandling
             var problem = new ProblemDetails
             {
                 Status = statusCode,
+
                 Title = statusCode switch
                 {
                     400 => "Bad Request",
+                    401 => "Unauthorized",
                     404 => "Not Found",
                     _ => "Internal Server Error"
                 },
+
                 Detail = statusCode switch
                 {
                     400 => exception.Message,
+                    401 => "Invalid email or password.",
                     404 => exception.Message,
                     _ => "An unexpected error occurred."
                 },
+
                 Instance = httpContext.Request.Path
             };
 
