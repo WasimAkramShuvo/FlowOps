@@ -46,6 +46,10 @@ namespace FlowOps.Infrastructure
             // JWT configuration
             services.Configure<JwtSettings>(
                 configuration.GetSection(JwtSettings.SectionName));
+            services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+
+            // Authentication
+            services.AddScoped<IAuthService, AuthService>();
 
             return services;
         }
