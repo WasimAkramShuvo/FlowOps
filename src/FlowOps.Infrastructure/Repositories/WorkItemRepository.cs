@@ -31,7 +31,7 @@ public class WorkItemRepository : IWorkItemRepository
         IQueryable<WorkItem> query = _context.WorkItems
             .AsNoTracking();
 
-        // Filtering
+        // Filtering by status
         if (parameters.Status.HasValue)
         {
             if (!Enum.IsDefined(parameters.Status.Value))
@@ -41,6 +41,7 @@ public class WorkItemRepository : IWorkItemRepository
                 x.Status == parameters.Status.Value);
         }
 
+        // Filtering by priority
         if (parameters.Priority.HasValue)
         {
             if (!Enum.IsDefined(parameters.Priority.Value))
@@ -48,6 +49,17 @@ public class WorkItemRepository : IWorkItemRepository
 
             query = query.Where(x =>
                 x.Priority == parameters.Priority.Value);
+        }
+
+        // Search filtering
+        if (!string.IsNullOrWhiteSpace(parameters.Search))
+        {
+            var search = parameters.Search.Trim();
+
+            query = query.Where(x =>
+                EF.Functions.ILike(x.Title, $"%{search}%") ||
+                (x.Description != null &&
+                 EF.Functions.ILike(x.Description, $"%{search}%")));
         }
 
         // Count filtered records before pagination

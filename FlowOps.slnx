@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/FlowOps.Application.Tests/FlowOps.Application.Tests.csproj" Id="738434a1-5bd5-4a87-b0b0-1a7edfd277d0" />
     <Project Path="tests/FlowOps.Domain.Tests/FlowOps.Domain.Tests.csproj" Id="be8b69a1-cfe8-48de-a2c3-831c45aca250" />
+    <Project Path="tests/FlowOps.Integration.Tests/FlowOps.Integration.Tests.csproj" Id="cb9bf777-12d8-4b6e-a67d-7f8e48a5c7eb" />
   </Folder>
 </Solution>

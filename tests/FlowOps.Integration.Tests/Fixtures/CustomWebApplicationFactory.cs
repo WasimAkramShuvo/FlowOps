@@ -1,0 +1,68 @@
+﻿using FlowOps.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Testcontainers.PostgreSql;
+
+namespace FlowOps.Integration.Tests.Fixtures;
+
+public class CustomWebApplicationFactory
+    : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgresContainer =
+        new PostgreSqlBuilder()
+            .WithImage("postgres:16-alpine")
+            .WithDatabase("flowops_test")
+            .WithUsername("postgres")
+            .WithPassword("postgres")
+            .Build();
+
+    protected override void ConfigureWebHost(
+        IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<
+                DbContextOptions<FlowOpsDbContext>>();
+
+            services.RemoveAll<
+                IDbContextOptionsConfiguration<FlowOpsDbContext>>();
+
+            services.RemoveAll<FlowOpsDbContext>();
+
+            services.AddDbContext<FlowOpsDbContext>(options =>
+                options.UseNpgsql(
+                    _postgresContainer.GetConnectionString()));
+        });
+    }
+
+    public async Task InitializeAsync()
+    {
+        await _postgresContainer.StartAsync();
+
+        using var scope = Services.CreateScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<FlowOpsDbContext>();
+
+        await dbContext.Database.MigrateAsync();
+    }
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        try
+        {
+            await base.DisposeAsync();
+        }
+        finally
+        {
+            await _postgresContainer.DisposeAsync();
+        }
+    }
+}

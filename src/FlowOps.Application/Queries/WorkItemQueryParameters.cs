@@ -19,6 +19,7 @@ namespace FlowOps.Application.Queries
         public WorkItemStatus? Status { get; set; }
 
         public WorkItemPriority? Priority { get; set; }
+        public string? Search { get; set; }
 
         public string SortBy { get; set; } = "CreatedAt";
 

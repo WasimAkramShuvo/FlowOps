@@ -13,9 +13,16 @@ namespace FlowOps.Infrastructure
             this IServiceCollection services,
             IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Database connection string is missing.");
+            services.AddDbContext<FlowOpsDbContext>(options =>
+            {
+                var connectionString =
+                    configuration.GetConnectionString("DefaultConnection")
+                    ?? throw new InvalidOperationException(
+                        "Database connection string is missing.");
 
-            services.AddDbContext<FlowOpsDbContext>(options => options.UseNpgsql(connectionString));
+                options.UseNpgsql(connectionString);
+            });
+
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
 
             return services;
