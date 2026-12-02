@@ -3,6 +3,7 @@ using FlowOps.Application.DTOs.Authentication;
 using FlowOps.Application.Interfaces;
 using FlowOps.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace FlowOps.Infrastructure.Authentication
 {
@@ -106,11 +107,15 @@ namespace FlowOps.Infrastructure.Authentication
                 user.Email!,
                 roles);
 
+            var jwtToken = new JwtSecurityTokenHandler()
+                .ReadJwtToken(token);
+
             return new AuthResponse
             {
                 UserId = user.Id,
                 Email = user.Email!,
                 AccessToken = token,
+                ExpiresAt = jwtToken.ValidTo,
                 Roles = roles.ToArray()
             };
         }

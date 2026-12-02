@@ -1,6 +1,8 @@
-﻿using FlowOps.Infrastructure.Authentication;
+﻿using FlowOps.Application.Common.Constants;
+using FlowOps.Infrastructure.Authentication;
 using FlowOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -67,6 +69,36 @@ public class CustomWebApplicationFactory
             .GetRequiredService<FlowOpsDbContext>();
 
         await dbContext.Database.MigrateAsync();
+
+        // Seed roles for authentication integration tests
+        var roleManager = scope.ServiceProvider
+            .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+
+        string[] roles =
+        {
+        RoleNames.Admin,
+        RoleNames.Manager,
+        RoleNames.Member
+    };
+
+        foreach (var role in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(role))
+            {
+                var result = await roleManager.CreateAsync(
+                    new IdentityRole<Guid>(role));
+
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(
+                        "; ",
+                        result.Errors.Select(x => x.Description));
+
+                    throw new InvalidOperationException(
+                        $"Failed to seed role '{role}': {errors}");
+                }
+            }
+        }
     }
 
     async Task IAsyncLifetime.DisposeAsync()
