@@ -16,6 +16,8 @@ public class WorkItem
     public WorkItemPriority Priority { get; private set; }
         = WorkItemPriority.Medium;
 
+    public Guid? AssignedToUserId { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
         = DateTime.UtcNow;
 
@@ -53,6 +55,31 @@ public class WorkItem
             throw new ArgumentOutOfRangeException(nameof(status));
 
         Status = status;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void AssignTo(Guid userId)
+    {
+        if (userId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "Assigned user ID cannot be empty.",
+                nameof(userId));
+        }
+
+        if (AssignedToUserId == userId)
+            return;
+
+        AssignedToUserId = userId;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void Unassign()
+    {
+        if (AssignedToUserId is null)
+            return;
+
+        AssignedToUserId = null;
         UpdatedAt = DateTime.UtcNow;
     }
 

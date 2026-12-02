@@ -40,6 +40,12 @@ public class FlowOpsDbContext : IdentityDbContext<ApplicationUser, IdentityRole<
 
             entity.HasKey(x => x.Id);
 
+            entity.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(x => x.AssignedToUserId)
+            .OnDelete(DeleteBehavior.SetNull)
+            .IsRequired(false);
+
             entity.Property(x => x.Title)
             .IsRequired()
             .HasMaxLength(200);

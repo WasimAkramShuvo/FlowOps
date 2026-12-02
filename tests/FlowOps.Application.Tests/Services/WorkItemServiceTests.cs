@@ -11,6 +11,15 @@ namespace FlowOps.Application.Tests.Services
 {
     public class WorkItemServiceTests
     {
+        private static WorkItemService CreateService(Mock<IWorkItemRepository> repositoryMock)
+        {
+            var userServiceMock = new Mock<IUserService>();
+
+            return new WorkItemService(
+                repositoryMock.Object,
+                userServiceMock.Object);
+        }
+
         [Fact]
         public async Task GetPagedAsync_Should_Return_Paginated_WorkItems()
         {
@@ -50,8 +59,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(paginatedResult);
 
-            var service = new WorkItemService(
-                repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.GetPagedAsync(parameters);
@@ -108,8 +116,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(paginatedResult);
 
-            var service = new WorkItemService(
-                repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.GetPagedAsync(parameters);
@@ -165,8 +172,7 @@ namespace FlowOps.Application.Tests.Services
                     TotalCount = 0
                 });
 
-            var service = new WorkItemService(
-                repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             await service.GetPagedAsync(
@@ -205,8 +211,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(workItems);
 
-            var service = new WorkItemService(
-                repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.GetAllAsync();
@@ -239,8 +244,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new List<WorkItem>());
 
-            var service = new WorkItemService(
-                repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.GetAllAsync();
@@ -272,7 +276,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(workItem);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.GetByIdAsync(workItem.Id);
@@ -303,7 +307,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync((WorkItem?)null);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.GetByIdAsync(workItemId);
@@ -335,7 +339,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(1);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             var request = new CreateWorkItemRequest
             {
@@ -391,7 +395,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(1);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.UpdateAsync(
@@ -431,7 +435,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync((WorkItem?)null);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.UpdateAsync(
@@ -475,7 +479,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(1);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.ChangeStatusAsync(
@@ -511,7 +515,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync((WorkItem?)null);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.ChangeStatusAsync(
@@ -553,7 +557,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(1);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.DeleteAsync(workItem.Id);
@@ -591,7 +595,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync((WorkItem?)null);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var result = await service.DeleteAsync(workItemId);
@@ -636,7 +640,7 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(1);
 
-            var service = new WorkItemService(repositoryMock.Object);
+            var service = CreateService(repositoryMock);
 
             // Act
             var request = new CreateWorkItemRequest

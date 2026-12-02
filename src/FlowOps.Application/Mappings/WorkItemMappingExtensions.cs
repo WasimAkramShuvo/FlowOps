@@ -15,6 +15,7 @@ namespace FlowOps.Application.Mappings
                 Description = workItem.Description,
                 Status = workItem.Status,
                 Priority = workItem.Priority,
+                AssignedToUserId = workItem.AssignedToUserId,
                 CreatedAt = workItem.CreatedAt,
                 UpdatedAt = workItem.UpdatedAt
             };

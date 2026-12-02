@@ -11,10 +11,14 @@ namespace FlowOps.Application.Services
     public class WorkItemService
     {
         private readonly IWorkItemRepository _repository;
+        private readonly IUserService _userService;
 
-        public WorkItemService(IWorkItemRepository repository)
+        public WorkItemService(
+            IWorkItemRepository repository,
+            IUserService userService)
         {
             _repository = repository;
+            _userService = userService;
         }
 
         public async Task<PaginatedResult<WorkItemResponse>> GetPagedAsync(WorkItemQueryParameters parameters, CancellationToken cancellationToken = default)
@@ -71,7 +75,7 @@ namespace FlowOps.Application.Services
             return workItem.ToResponse();
         }
 
-        public async Task<bool> UpdateAsync(Guid id, string title, string description, WorkItemPriority priority, CancellationToken cancellationToken = default)
+        public async Task<bool> UpdateAsync(Guid id, string title, string? description, WorkItemPriority priority, CancellationToken cancellationToken = default)
         {
             var workItem = await _repository.GetByIdAsync(
                 id, cancellationToken);
@@ -105,6 +109,61 @@ namespace FlowOps.Application.Services
             _repository.Update(workItem);
 
             await _repository.SaveChangesAsync(cancellationToken);
+
+            return true;
+        }
+
+        public async Task<bool> AssignAsync(Guid id, Guid userId, CancellationToken cancellationToken = default)
+        {
+            if (userId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "User ID cannot be empty.",
+                    nameof(userId));
+            }
+
+            var workItem = await _repository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (workItem is null)
+                return false;
+
+            var user = await _userService.GetByIdAsync(
+                userId,
+                cancellationToken);
+
+            if (user is null)
+            {
+                throw new KeyNotFoundException(
+                    $"User with ID '{userId}' was not found.");
+            }
+
+            workItem.AssignTo(userId);
+
+            _repository.Update(workItem);
+
+            await _repository.SaveChangesAsync(
+                cancellationToken);
+
+            return true;
+        }
+
+        public async Task<bool> UnassignAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            var workItem = await _repository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (workItem is null)
+                return false;
+
+            workItem.Unassign();
+
+            _repository.Update(workItem);
+
+            await _repository.SaveChangesAsync(
+                cancellationToken);
 
             return true;
         }

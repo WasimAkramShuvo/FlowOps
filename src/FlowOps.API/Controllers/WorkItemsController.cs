@@ -156,4 +156,53 @@ public class WorkItemsController : ControllerBase
 
         return NoContent();
     }
+
+
+    [HttpPut("{id:guid}/assignment")]
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Assign(
+        Guid id,
+        [FromBody] AssignWorkItemRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _service.AssignAsync(
+            id,
+            request.UserId,
+            cancellationToken);
+
+        if (!result)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id:guid}/assignment")]
+    [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Unassign(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var result = await _service.UnassignAsync(
+            id,
+            cancellationToken);
+
+        if (!result)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
 }
