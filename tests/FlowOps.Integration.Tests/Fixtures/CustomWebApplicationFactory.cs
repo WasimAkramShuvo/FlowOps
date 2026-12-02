@@ -1,4 +1,5 @@
-﻿using FlowOps.Infrastructure.Persistence;
+﻿using FlowOps.Infrastructure.Authentication;
+using FlowOps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Security.Cryptography;
 using Testcontainers.PostgreSql;
 
 namespace FlowOps.Integration.Tests.Fixtures;
@@ -25,6 +27,19 @@ public class CustomWebApplicationFactory
         IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+
+        // JWT configuration for integration tests only
+        builder.ConfigureServices(services =>
+        {
+            services.PostConfigure<JwtSettings>(options =>
+            {
+                options.Issuer = "FlowOps.Testing";
+                options.Audience = "FlowOps.Testing.Client";
+
+                options.SecretKey = Convert.ToBase64String(
+                    RandomNumberGenerator.GetBytes(32));
+            });
+        });
 
         builder.ConfigureTestServices(services =>
         {
