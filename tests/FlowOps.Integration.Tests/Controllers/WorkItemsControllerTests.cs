@@ -814,4 +814,23 @@ public class WorkItemsControllerTests
             HttpStatusCode.BadRequest,
             response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("999")]
+    [InlineData("-1")]
+    [InlineData("InvalidPriority")]
+    public async Task GetPaged_Should_Return_BadRequest_When_Priority_Is_Invalid(
+    string priority)
+    {
+        // Arrange
+        var url = $"/api/workitems/paged?priority={priority}";
+
+        // Act
+        var response = await _client.GetAsync(url);
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }
