@@ -1,6 +1,8 @@
 ﻿using FlowOps.Application.Interfaces;
+using FlowOps.Infrastructure.Identity;
 using FlowOps.Infrastructure.Persistence;
 using FlowOps.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +25,21 @@ namespace FlowOps.Infrastructure
                 options.UseNpgsql(connectionString);
             });
 
+            // ASP.NET Core Identity
+            services.AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<FlowOpsDbContext>();
+
+            // Repositories
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
 
             return services;

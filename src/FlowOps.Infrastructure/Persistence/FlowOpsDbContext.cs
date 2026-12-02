@@ -1,8 +1,12 @@
 ﻿using FlowOps.Domain.Entities;
+using FlowOps.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlowOps.Infrastructure.Persistence;
-public class FlowOpsDbContext : DbContext
+
+public class FlowOpsDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public FlowOpsDbContext(
         DbContextOptions<FlowOpsDbContext> options)
@@ -15,6 +19,20 @@ public class FlowOpsDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(x => x.FirstName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(x => x.LastName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(x => x.CreatedAt)
+                .IsRequired();
+        });
 
         modelBuilder.Entity<WorkItem>(entity =>
         {
