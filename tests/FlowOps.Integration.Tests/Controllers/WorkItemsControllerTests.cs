@@ -795,4 +795,23 @@ public class WorkItemsControllerTests
             HttpStatusCode.BadRequest,
             response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("999")]
+    [InlineData("-1")]
+    [InlineData("InvalidStatus")]
+    public async Task GetPaged_Should_Return_BadRequest_When_Status_Is_Invalid(
+    string status)
+    {
+        // Arrange
+        var url = $"/api/workitems/paged?status={status}";
+
+        // Act
+        var response = await _client.GetAsync(url);
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }
