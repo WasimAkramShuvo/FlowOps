@@ -1,4 +1,5 @@
 ﻿using FlowOps.Application.Interfaces;
+using FlowOps.Infrastructure.Authentication;
 using FlowOps.Infrastructure.Identity;
 using FlowOps.Infrastructure.Persistence;
 using FlowOps.Infrastructure.Repositories;
@@ -41,6 +42,10 @@ namespace FlowOps.Infrastructure
 
             // Repositories
             services.AddScoped<IWorkItemRepository, WorkItemRepository>();
+
+            // JWT configuration
+            services.Configure<JwtSettings>(
+                configuration.GetSection(JwtSettings.SectionName));
 
             return services;
         }
