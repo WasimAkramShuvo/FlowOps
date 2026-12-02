@@ -833,4 +833,23 @@ public class WorkItemsControllerTests
             HttpStatusCode.BadRequest,
             response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("InvalidField")]
+    [InlineData("Description")]
+    [InlineData("Unknown")]
+    public async Task GetPaged_Should_Return_BadRequest_When_SortBy_Is_Invalid(
+    string sortBy)
+    {
+        // Arrange
+        var url = $"/api/workitems/paged?sortBy={sortBy}";
+
+        // Act
+        var response = await _client.GetAsync(url);
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }
