@@ -852,4 +852,30 @@ public class WorkItemsControllerTests
             HttpStatusCode.BadRequest,
             response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("   ")]
+    public async Task Create_Should_Return_BadRequest_When_Title_Is_Empty(
+    string title)
+    {
+        // Arrange
+        var request = new CreateWorkItemRequest
+        {
+            Title = title,
+            Description = "Testing invalid work item title",
+            Priority = WorkItemPriority.High
+        };
+
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/workitems",
+            request);
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }
