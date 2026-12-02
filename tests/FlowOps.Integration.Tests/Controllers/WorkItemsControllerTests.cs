@@ -777,4 +777,22 @@ public class WorkItemsControllerTests
 
         Assert.Equal(1, result.TotalCount);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task GetPaged_Should_Return_BadRequest_When_PageNumber_Is_Invalid(
+    int pageNumber)
+    {
+        // Arrange
+        var url = $"/api/workitems/paged?pageNumber={pageNumber}&pageSize=10";
+
+        // Act
+        var response = await _client.GetAsync(url);
+
+        // Assert
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
+            response.StatusCode);
+    }
 }
