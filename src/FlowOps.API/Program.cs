@@ -1,6 +1,7 @@
 using FlowOps.API.ExceptionHandling;
 using FlowOps.Application.Services;
 using FlowOps.Infrastructure;
+using FlowOps.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,12 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+// Seed Identity roles
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await IdentitySeeder.SeedRolesAsync(app.Services);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
