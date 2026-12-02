@@ -4,6 +4,7 @@ using FlowOps.Infrastructure;
 using FlowOps.Infrastructure.Authentication;
 using FlowOps.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
@@ -137,6 +138,19 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Seed initial administrator
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using var scope = app.Services.CreateScope();
+
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
+
+    await AdminSeeder.SeedAsync(
+        userManager,
+        app.Configuration);
+}
 
 app.Run();
 

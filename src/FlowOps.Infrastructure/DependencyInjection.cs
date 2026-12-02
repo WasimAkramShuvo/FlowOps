@@ -3,6 +3,7 @@ using FlowOps.Infrastructure.Authentication;
 using FlowOps.Infrastructure.Identity;
 using FlowOps.Infrastructure.Persistence;
 using FlowOps.Infrastructure.Repositories;
+using FlowOps.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -50,6 +51,9 @@ namespace FlowOps.Infrastructure
 
             // Authentication
             services.AddScoped<IAuthService, AuthService>();
+
+            // User management
+            services.AddScoped<IUserService, UserService>();
 
             return services;
         }
