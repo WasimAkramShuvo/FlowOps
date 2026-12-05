@@ -16,9 +16,7 @@ public class WorkItemRepository : IWorkItemRepository
         _context = context;
     }
 
-    public async Task<PaginatedResult<WorkItem>> GetPagedAsync(
-    WorkItemQueryParameters parameters,
-    CancellationToken cancellationToken = default)
+    public async Task<PaginatedResult<WorkItem>> GetPagedAsync(WorkItemQueryParameters parameters, CancellationToken cancellationToken = default)
     {
         if (parameters.PageNumber < 1)
             throw new ArgumentException(
@@ -133,8 +131,7 @@ public class WorkItemRepository : IWorkItemRepository
         };
     }
 
-    public async Task<List<WorkItem>> GetAllAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<List<WorkItem>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _context.WorkItems
             .AsNoTracking()
@@ -142,9 +139,7 @@ public class WorkItemRepository : IWorkItemRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<WorkItem?> GetByIdAsync(
-        Guid id,
-        CancellationToken cancellationToken = default)
+    public async Task<WorkItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.WorkItems
             .FirstOrDefaultAsync(
@@ -152,22 +147,28 @@ public class WorkItemRepository : IWorkItemRepository
                 cancellationToken);
     }
 
-    public async Task AddAsync(
-        WorkItem workItem,
-        CancellationToken cancellationToken = default)
+    public async Task AddAsync(WorkItem workItem, CancellationToken cancellationToken = default)
     {
         await _context.WorkItems.AddAsync(
             workItem,
             cancellationToken);
     }
 
-    public async Task AddHistoryAsync(
-    WorkItemHistory history,
-    CancellationToken cancellationToken = default)
+    public async Task AddHistoryAsync(WorkItemHistory history, CancellationToken cancellationToken = default)
     {
         await _context.WorkItemHistories.AddAsync(
             history,
             cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<WorkItemHistory>> GetHistoryAsync(Guid workItemId, CancellationToken cancellationToken = default)
+    {
+        return await _context.WorkItemHistories
+            .AsNoTracking()
+            .Where(x => x.WorkItemId == workItemId)
+            .OrderBy(x => x.CreatedAt)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
     }
 
     public void Update(WorkItem workItem)
@@ -180,9 +181,17 @@ public class WorkItemRepository : IWorkItemRepository
         workItem.SoftDelete();
     }
 
-    public async Task<int> SaveChangesAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> ExistsIncludingDeletedAsync(Guid workItemId, CancellationToken cancellationToken = default)
+    {
+        return await _context.WorkItems
+            .IgnoreQueryFilters()
+            .AnyAsync(
+                x => x.Id == workItemId,
+                cancellationToken);
     }
 }

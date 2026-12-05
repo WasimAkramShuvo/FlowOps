@@ -85,6 +85,34 @@ namespace FlowOps.Application.Services
             return item?.ToResponse();
         }
 
+        public async Task<IReadOnlyList<WorkItemHistoryResponse>?> GetHistoryAsync(Guid workItemId, CancellationToken cancellationToken = default)
+        {
+            var exists = await _repository.ExistsIncludingDeletedAsync(
+                workItemId,
+                cancellationToken);
+
+            if (!exists)
+            {
+                return null;
+            }
+
+            var histories = await _repository.GetHistoryAsync(
+                workItemId,
+                cancellationToken);
+
+            return histories
+                .Select(history => new WorkItemHistoryResponse
+                {
+                    Id = history.Id,
+                    WorkItemId = history.WorkItemId,
+                    ChangedByUserId = history.ChangedByUserId,
+                    Action = history.Action,
+                    OldValue = history.OldValue,
+                    NewValue = history.NewValue,
+                    CreatedAt = history.CreatedAt
+                })
+                .ToList();
+        }
 
         public async Task<WorkItemResponse> CreateAsync(CreateWorkItemRequest request, Guid changedByUserId, CancellationToken cancellationToken = default)
         {
@@ -249,6 +277,5 @@ namespace FlowOps.Application.Services
 
             return true;
         }
-
     }
 }

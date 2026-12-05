@@ -21,6 +21,10 @@ public interface IWorkItemRepository
     WorkItemHistory history,
     CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<WorkItemHistory>> GetHistoryAsync(
+    Guid workItemId,
+    CancellationToken cancellationToken = default);
+
     void Update(WorkItem workItem);
 
     void Delete(WorkItem workItem);
@@ -30,5 +34,9 @@ public interface IWorkItemRepository
 
     Task<PaginatedResult<WorkItem>> GetPagedAsync(
     WorkItemQueryParameters parameters,
+    CancellationToken cancellationToken = default);
+
+    Task<bool> ExistsIncludingDeletedAsync(
+    Guid workItemId,
     CancellationToken cancellationToken = default);
 }

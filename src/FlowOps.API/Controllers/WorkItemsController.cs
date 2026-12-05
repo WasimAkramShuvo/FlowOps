@@ -110,6 +110,12 @@ public class WorkItemsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [ProducesResponseType(
+    typeof(WorkItemResponse),
+    StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<WorkItemResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var item = await _service.GetByIdAsync(
@@ -122,6 +128,27 @@ public class WorkItemsController : ControllerBase
         return Ok(item);
     }
 
+    [HttpGet("{id:guid}/history")]
+    [Authorize(Roles = RoleNames.Admin)]
+    [ProducesResponseType(
+    typeof(IReadOnlyList<WorkItemHistoryResponse>),
+    StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<WorkItemHistoryResponse>>> GetHistory(Guid id, CancellationToken cancellationToken)
+    {
+        var history = await _service.GetHistoryAsync(
+            id,
+            cancellationToken);
+
+        if (history is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(history);
+    }
 
     [HttpPost]
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]

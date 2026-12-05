@@ -755,5 +755,208 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()),
                 Times.Once);
         }
+
+        [Fact]
+        public async Task GetHistoryAsync_Should_Return_History_When_WorkItem_Exists()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItemId = Guid.NewGuid();
+            var changedByUserId = Guid.NewGuid();
+
+            var history = new WorkItemHistory(
+                workItemId,
+                changedByUserId,
+                WorkItemHistoryAction.Created,
+                null,
+                "Test WorkItem");
+
+            repositoryMock
+                .Setup(repo => repo.ExistsIncludingDeletedAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            repositoryMock
+                .Setup(repo => repo.GetHistoryAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<WorkItemHistory>
+                {
+            history
+                });
+
+            var service = CreateService(repositoryMock);
+
+            // Act
+            var result = await service.GetHistoryAsync(workItemId);
+
+            // Assert
+            Assert.NotNull(result);
+
+            var item = Assert.Single(result);
+
+            Assert.Equal(history.Id, item.Id);
+            Assert.Equal(workItemId, item.WorkItemId);
+            Assert.Equal(changedByUserId, item.ChangedByUserId);
+            Assert.Equal(WorkItemHistoryAction.Created, item.Action);
+            Assert.Null(item.OldValue);
+            Assert.Equal("Test WorkItem", item.NewValue);
+            Assert.Equal(history.CreatedAt, item.CreatedAt);
+
+            repositoryMock.Verify(
+                repo => repo.ExistsIncludingDeletedAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            repositoryMock.Verify(
+                repo => repo.GetHistoryAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task GetHistoryAsync_Should_Return_Empty_List_When_No_History_Exists()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItemId = Guid.NewGuid();
+
+            repositoryMock
+                .Setup(repo => repo.ExistsIncludingDeletedAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            repositoryMock
+                .Setup(repo => repo.GetHistoryAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Array.Empty<WorkItemHistory>());
+
+            var service = CreateService(repositoryMock);
+
+            // Act
+            var result = await service.GetHistoryAsync(workItemId);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+
+            repositoryMock.Verify(
+                repo => repo.GetHistoryAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task GetHistoryAsync_Should_Return_Null_When_WorkItem_Not_Found()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItemId = Guid.NewGuid();
+
+            repositoryMock
+                .Setup(repo => repo.ExistsIncludingDeletedAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+
+            var service = CreateService(repositoryMock);
+
+            // Act
+            var result = await service.GetHistoryAsync(workItemId);
+
+            // Assert
+            Assert.Null(result);
+
+            repositoryMock.Verify(
+                repo => repo.ExistsIncludingDeletedAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            repositoryMock.Verify(
+                repo => repo.GetHistoryAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task GetHistoryAsync_Should_Return_Creation_And_Deletion_History()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItemId = Guid.NewGuid();
+            var changedByUserId = Guid.NewGuid();
+
+            var createdHistory = new WorkItemHistory(
+                workItemId,
+                changedByUserId,
+                WorkItemHistoryAction.Created,
+                null,
+                "Deleted WorkItem");
+
+            var deletedHistory = new WorkItemHistory(
+                workItemId,
+                changedByUserId,
+                WorkItemHistoryAction.Deleted,
+                "Deleted WorkItem",
+                null);
+
+            repositoryMock
+                .Setup(repo => repo.ExistsIncludingDeletedAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            repositoryMock
+                .Setup(repo => repo.GetHistoryAsync(
+                    workItemId,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<WorkItemHistory>
+                {
+            createdHistory,
+            deletedHistory
+                });
+
+            var service = CreateService(repositoryMock);
+
+            // Act
+            var result = await service.GetHistoryAsync(workItemId);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(2, result.Count);
+
+            Assert.Collection(
+                result,
+                item =>
+                {
+                    Assert.Equal(
+                        WorkItemHistoryAction.Created,
+                        item.Action);
+
+                    Assert.Null(item.OldValue);
+                    Assert.Equal("Deleted WorkItem", item.NewValue);
+                },
+                item =>
+                {
+                    Assert.Equal(
+                        WorkItemHistoryAction.Deleted,
+                        item.Action);
+
+                    Assert.Equal("Deleted WorkItem", item.OldValue);
+                    Assert.Null(item.NewValue);
+                });
+        }
     }
 }
