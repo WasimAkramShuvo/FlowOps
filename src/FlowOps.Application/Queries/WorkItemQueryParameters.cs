@@ -24,5 +24,9 @@ namespace FlowOps.Application.Queries
         public string SortBy { get; set; } = "CreatedAt";
 
         public bool SortDescending { get; set; } = true;
+
+        public Guid? AssignedToUserId { get; set; }
+
+        public bool? IsAssigned { get; set; }
     }
 }

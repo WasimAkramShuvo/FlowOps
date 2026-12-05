@@ -39,6 +39,33 @@ namespace FlowOps.Application.Services
             };
         }
 
+        public async Task<PaginatedResult<WorkItemResponse>> GetMyWorkItemsAsync(Guid userId, WorkItemQueryParameters parameters, CancellationToken cancellationToken = default)
+        {
+            if (userId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "User ID cannot be empty.",
+                    nameof(userId));
+            }
+
+            var myParameters = new WorkItemQueryParameters
+            {
+                PageNumber = parameters.PageNumber,
+                PageSize = parameters.PageSize,
+                Status = parameters.Status,
+                Priority = parameters.Priority,
+                Search = parameters.Search,
+                SortBy = parameters.SortBy,
+                SortDescending = parameters.SortDescending,
+                AssignedToUserId = userId,
+                IsAssigned = true
+            };
+
+            return await GetPagedAsync(
+                myParameters,
+                cancellationToken);
+        }
+
         public async Task<List<WorkItemResponse>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             var items = await _repository.GetAllAsync(

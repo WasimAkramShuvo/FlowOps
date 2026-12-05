@@ -62,18 +62,19 @@ public class CustomWebApplicationFactory
     }
 
     public HttpClient CreateAuthenticatedClient(
-    string role = RoleNames.Admin)
+    string role = RoleNames.Admin,
+    Guid? userId = null)
     {
         using var scope = Services.CreateScope();
 
         var tokenGenerator = scope.ServiceProvider
             .GetRequiredService<IJwtTokenGenerator>();
 
-        var userId = Guid.NewGuid();
+        var authenticatedUserId = userId ?? Guid.NewGuid();
 
         var token = tokenGenerator.GenerateToken(
-            userId,
-            $"{userId:N}@flowops.test",
+            authenticatedUserId,
+            $"{authenticatedUserId:N}@flowops.test",
             new[] { role });
 
         var client = CreateClient();

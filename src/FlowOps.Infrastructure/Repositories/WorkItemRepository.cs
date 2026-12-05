@@ -62,6 +62,34 @@ public class WorkItemRepository : IWorkItemRepository
                  EF.Functions.ILike(x.Description, $"%{search}%")));
         }
 
+        // Filtering by assigned user
+        if (parameters.AssignedToUserId.HasValue)
+        {
+            if (parameters.AssignedToUserId.Value == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "Assigned user ID cannot be empty.");
+            }
+
+            query = query.Where(x =>
+                x.AssignedToUserId == parameters.AssignedToUserId.Value);
+        }
+
+        // Filtering by assignment status
+        if (parameters.IsAssigned.HasValue)
+        {
+            if (parameters.IsAssigned.Value)
+            {
+                query = query.Where(x =>
+                    x.AssignedToUserId != null);
+            }
+            else
+            {
+                query = query.Where(x =>
+                    x.AssignedToUserId == null);
+            }
+        }
+
         // Count filtered records before pagination
         var totalCount = await query.CountAsync(cancellationToken);
 

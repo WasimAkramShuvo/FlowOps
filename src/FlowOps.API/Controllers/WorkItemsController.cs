@@ -6,7 +6,8 @@ using FlowOps.Application.Queries;
 using FlowOps.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 namespace FlowOps.API.Controllers;
 
 [ApiController]
@@ -57,6 +58,35 @@ public class WorkItemsController : ControllerBase
         }
 
         var result = await _service.GetPagedAsync(
+            parameters,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    [ProducesResponseType(
+    typeof(PaginatedResult<WorkItemResponse>),
+    StatusCodes.Status200OK)]
+    [ProducesResponseType(
+    StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<PaginatedResult<WorkItemResponse>>> GetMyWorkItems(
+    [FromQuery] WorkItemQueryParameters parameters,
+    CancellationToken cancellationToken)
+    {
+        var userIdClaim =
+            User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (!Guid.TryParse(userIdClaim, out var userId)
+            || userId == Guid.Empty)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _service.GetMyWorkItemsAsync(
+            userId,
             parameters,
             cancellationToken);
 
