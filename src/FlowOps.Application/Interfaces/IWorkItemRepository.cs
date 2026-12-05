@@ -17,6 +17,10 @@ public interface IWorkItemRepository
         WorkItem workItem,
         CancellationToken cancellationToken = default);
 
+    Task AddHistoryAsync(
+    WorkItemHistory history,
+    CancellationToken cancellationToken = default);
+
     void Update(WorkItem workItem);
 
     void Delete(WorkItem workItem);

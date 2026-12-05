@@ -349,7 +349,11 @@ namespace FlowOps.Application.Tests.Services
             };
 
             // Act
-            var result = await service.CreateAsync(request);
+            var changedByUserId = Guid.NewGuid();
+
+            var result = await service.CreateAsync(
+                request,
+                changedByUserId);
 
             // Assert
             Assert.NotNull(result);
@@ -541,6 +545,8 @@ namespace FlowOps.Application.Tests.Services
             // Arrange
             var repositoryMock = new Mock<IWorkItemRepository>();
 
+            var changedByUserId = Guid.NewGuid();
+
             var workItem = new WorkItem(
                 "Delete testing",
                 "Testing DeleteAsync method",
@@ -560,7 +566,9 @@ namespace FlowOps.Application.Tests.Services
             var service = CreateService(repositoryMock);
 
             // Act
-            var result = await service.DeleteAsync(workItem.Id);
+            var result = await service.DeleteAsync(
+                workItem.Id,
+                changedByUserId);
 
             // Assert
             Assert.True(result);
@@ -576,6 +584,17 @@ namespace FlowOps.Application.Tests.Services
                 Times.Once);
 
             repositoryMock.Verify(
+                repo => repo.AddHistoryAsync(
+                    It.Is<WorkItemHistory>(history =>
+                        history.WorkItemId == workItem.Id &&
+                        history.ChangedByUserId == changedByUserId &&
+                        history.Action == WorkItemHistoryAction.Deleted &&
+                        history.OldValue == workItem.Title &&
+                        history.NewValue == null),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            repositoryMock.Verify(
                 repo => repo.SaveChangesAsync(
                     It.IsAny<CancellationToken>()),
                 Times.Once);
@@ -588,6 +607,7 @@ namespace FlowOps.Application.Tests.Services
             var repositoryMock = new Mock<IWorkItemRepository>();
 
             var workItemId = Guid.NewGuid();
+            var changedByUserId = Guid.NewGuid();
 
             repositoryMock
                 .Setup(repo => repo.GetByIdAsync(
@@ -598,7 +618,9 @@ namespace FlowOps.Application.Tests.Services
             var service = CreateService(repositoryMock);
 
             // Act
-            var result = await service.DeleteAsync(workItemId);
+            var result = await service.DeleteAsync(
+                workItemId,
+                changedByUserId);
 
             // Assert
             Assert.False(result);
@@ -611,6 +633,57 @@ namespace FlowOps.Application.Tests.Services
 
             repositoryMock.Verify(
                 repo => repo.Delete(It.IsAny<WorkItem>()),
+                Times.Never);
+
+            repositoryMock.Verify(
+                repo => repo.AddHistoryAsync(
+                    It.IsAny<WorkItemHistory>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+
+            repositoryMock.Verify(
+                repo => repo.SaveChangesAsync(
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_Should_Throw_When_ChangedByUserId_Is_Empty()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItemId = Guid.NewGuid();
+            var changedByUserId = Guid.Empty;
+
+            var service = CreateService(repositoryMock);
+
+            // Act
+            var exception = await Assert.ThrowsAsync<ArgumentException>(
+                () => service.DeleteAsync(
+                    workItemId,
+                    changedByUserId));
+
+            // Assert
+            Assert.Equal(
+                "changedByUserId",
+                exception.ParamName);
+
+            repositoryMock.Verify(
+                repo => repo.GetByIdAsync(
+                    It.IsAny<Guid>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Never);
+
+            repositoryMock.Verify(
+                repo => repo.Delete(
+                    It.IsAny<WorkItem>()),
+                Times.Never);
+
+            repositoryMock.Verify(
+                repo => repo.AddHistoryAsync(
+                    It.IsAny<WorkItemHistory>(),
+                    It.IsAny<CancellationToken>()),
                 Times.Never);
 
             repositoryMock.Verify(
@@ -650,7 +723,11 @@ namespace FlowOps.Application.Tests.Services
                 Priority = WorkItemPriority.High
             };
 
-            await service.CreateAsync(request);
+            var changedByUserId = Guid.NewGuid();
+
+            var result = await service.CreateAsync(
+                request,
+                changedByUserId);
 
             // Assert
             Assert.NotNull(capturedWorkItem);
@@ -678,6 +755,5 @@ namespace FlowOps.Application.Tests.Services
                     It.IsAny<CancellationToken>()),
                 Times.Once);
         }
-
     }
 }

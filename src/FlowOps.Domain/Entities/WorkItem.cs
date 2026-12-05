@@ -23,6 +23,10 @@ public class WorkItem
 
     public DateTime? UpdatedAt { get; private set; }
 
+    public bool IsDeleted { get; private set; }
+
+    public DateTime? DeletedAt { get; private set; }
+
     private WorkItem()
     {
         // Required by EF Core
@@ -96,5 +100,19 @@ public class WorkItem
                 nameof(title));
 
         Title = title.Trim();
+    }
+
+    public void SoftDelete()
+    {
+        if (IsDeleted)
+        {
+            return;
+        }
+
+        var deletedAt = DateTime.UtcNow;
+
+        IsDeleted = true;
+        DeletedAt = deletedAt;
+        UpdatedAt = deletedAt;
     }
 }

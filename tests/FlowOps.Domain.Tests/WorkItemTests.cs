@@ -135,5 +135,99 @@ namespace FlowOps.Domain.Tests
             // Assert
             Assert.Throws<ArgumentException>(action);
         }
+
+        [Fact]
+        public void Constructor_Should_Create_WorkItem_As_Not_Deleted()
+        {
+            // Arrange & Act
+            var workItem = new WorkItem(
+                "Test WorkItem",
+                "Soft delete testing",
+                WorkItemPriority.Medium);
+
+            // Assert
+            Assert.False(workItem.IsDeleted);
+            Assert.Null(workItem.DeletedAt);
+        }
+
+        [Fact]
+        public void SoftDelete_Should_Mark_WorkItem_As_Deleted()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Test WorkItem",
+                "Soft delete testing",
+                WorkItemPriority.Medium);
+
+            // Act
+            workItem.SoftDelete();
+
+            // Assert
+            Assert.True(workItem.IsDeleted);
+            Assert.NotNull(workItem.DeletedAt);
+        }
+
+        [Fact]
+        public void SoftDelete_Should_Set_DeletedAt_And_UpdatedAt()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Test WorkItem",
+                "Soft delete testing",
+                WorkItemPriority.Medium);
+
+            var beforeDeletion = DateTime.UtcNow;
+
+            // Act
+            workItem.SoftDelete();
+
+            var afterDeletion = DateTime.UtcNow;
+
+            // Assert
+            Assert.NotNull(workItem.DeletedAt);
+            Assert.NotNull(workItem.UpdatedAt);
+
+            Assert.InRange(
+                workItem.DeletedAt.Value,
+                beforeDeletion,
+                afterDeletion);
+
+            Assert.Equal(
+                workItem.DeletedAt,
+                workItem.UpdatedAt);
+
+            Assert.Equal(
+                DateTimeKind.Utc,
+                workItem.DeletedAt.Value.Kind);
+        }
+
+        [Fact]
+        public void SoftDelete_Should_Not_Change_Timestamps_When_Already_Deleted()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Test WorkItem",
+                "Soft delete testing",
+                WorkItemPriority.Medium);
+
+            workItem.SoftDelete();
+
+            var originalDeletedAt = workItem.DeletedAt;
+            var originalUpdatedAt = workItem.UpdatedAt;
+
+            // Act
+            workItem.SoftDelete();
+
+            // Assert
+            Assert.True(workItem.IsDeleted);
+
+            Assert.Equal(
+                originalDeletedAt,
+                workItem.DeletedAt);
+
+            Assert.Equal(
+                originalUpdatedAt,
+                workItem.UpdatedAt);
+        }
     }
 }

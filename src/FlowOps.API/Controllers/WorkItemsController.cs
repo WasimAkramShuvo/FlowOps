@@ -22,10 +22,23 @@ public class WorkItemsController : ControllerBase
         _service = service;
     }
 
+    private Guid? GetCurrentUserId()
+    {
+        var userIdClaim =
+            User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        if (!Guid.TryParse(userIdClaim, out var userId)
+            || userId == Guid.Empty)
+        {
+            return null;
+        }
+
+        return userId;
+    }
+
     [HttpGet("paged")]
-    [ProducesResponseType(
-        typeof(PaginatedResult<WorkItemResponse>),
-        StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PaginatedResult<WorkItemResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PaginatedResult<WorkItemResponse>>> GetPaged(
         [FromQuery] WorkItemQueryParameters parameters,
@@ -64,38 +77,31 @@ public class WorkItemsController : ControllerBase
         return Ok(result);
     }
 
+
     [HttpGet("me")]
     [Authorize]
-    [ProducesResponseType(
-    typeof(PaginatedResult<WorkItemResponse>),
-    StatusCodes.Status200OK)]
-    [ProducesResponseType(
-    StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<PaginatedResult<WorkItemResponse>>> GetMyWorkItems(
-    [FromQuery] WorkItemQueryParameters parameters,
-    CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(PaginatedResult<WorkItemResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<PaginatedResult<WorkItemResponse>>> GetMyWorkItems([FromQuery] WorkItemQueryParameters parameters, CancellationToken cancellationToken)
     {
-        var userIdClaim =
-            User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        var userId = GetCurrentUserId();
 
-        if (!Guid.TryParse(userIdClaim, out var userId)
-            || userId == Guid.Empty)
+        if (!userId.HasValue)
         {
             return Unauthorized();
         }
 
         var result = await _service.GetMyWorkItemsAsync(
-            userId,
+            userId.Value,
             parameters,
             cancellationToken);
 
         return Ok(result);
     }
 
+
     [HttpGet]
-    public async Task<ActionResult<List<WorkItemResponse>>> GetAll(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<List<WorkItemResponse>>> GetAll(CancellationToken cancellationToken)
     {
         var items = await _service.GetAllAsync(
             cancellationToken);
@@ -104,9 +110,7 @@ public class WorkItemsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<WorkItemResponse>> GetById(
-        Guid id,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<WorkItemResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var item = await _service.GetByIdAsync(
             id,
@@ -118,14 +122,21 @@ public class WorkItemsController : ControllerBase
         return Ok(item);
     }
 
+
     [HttpPost]
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]
-    public async Task<ActionResult<WorkItemResponse>> Create(
-        [FromBody] CreateWorkItemRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<WorkItemResponse>> Create([FromBody] CreateWorkItemRequest request, CancellationToken cancellationToken)
     {
+        var userId = GetCurrentUserId();
+
+        if (!userId.HasValue)
+        {
+            return Unauthorized();
+        }
+
         var item = await _service.CreateAsync(
             request,
+            userId.Value,
             cancellationToken);
 
         return CreatedAtAction(
@@ -134,12 +145,10 @@ public class WorkItemsController : ControllerBase
             item);
     }
 
+
     [HttpPut("{id:guid}")]
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]
-    public async Task<IActionResult> Update(
-        Guid id,
-        [FromBody] UpdateWorkItemRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateWorkItemRequest request, CancellationToken cancellationToken)
     {
         var updated = await _service.UpdateAsync(
             id,
@@ -155,10 +164,7 @@ public class WorkItemsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/status")]
-    public async Task<IActionResult> ChangeStatus(
-        Guid id,
-        [FromBody] ChangeWorkItemStatusRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> ChangeStatus(Guid id, [FromBody] ChangeWorkItemStatusRequest request, CancellationToken cancellationToken)
     {
         var updated = await _service.ChangeStatusAsync(
             id,
@@ -173,12 +179,22 @@ public class WorkItemsController : ControllerBase
 
     [HttpDelete("{id:guid}")]
     [Authorize(Roles = RoleNames.Admin)]
-    public async Task<IActionResult> Delete(
-        Guid id,
-        CancellationToken cancellationToken)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
+        var userId = GetCurrentUserId();
+
+        if (!userId.HasValue)
+        {
+            return Unauthorized();
+        }
+
         var deleted = await _service.DeleteAsync(
             id,
+            userId.Value,
             cancellationToken);
 
         if (!deleted)

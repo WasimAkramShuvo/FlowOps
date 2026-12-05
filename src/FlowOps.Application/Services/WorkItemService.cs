@@ -85,8 +85,16 @@ namespace FlowOps.Application.Services
             return item?.ToResponse();
         }
 
-        public async Task<WorkItemResponse> CreateAsync(CreateWorkItemRequest request, CancellationToken cancellationToken = default)
+
+        public async Task<WorkItemResponse> CreateAsync(CreateWorkItemRequest request, Guid changedByUserId, CancellationToken cancellationToken = default)
         {
+            if (changedByUserId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "Changed by user ID cannot be empty.",
+                    nameof(changedByUserId));
+            }
+
             var workItem = new WorkItem(
                 request.Title,
                 request.Description,
@@ -96,11 +104,23 @@ namespace FlowOps.Application.Services
                 workItem,
                 cancellationToken);
 
+            var history = new WorkItemHistory(
+                workItem.Id,
+                changedByUserId,
+                WorkItemHistoryAction.Created,
+                oldValue: null,
+                newValue: workItem.Title);
+
+            await _repository.AddHistoryAsync(
+                history,
+                cancellationToken);
+
             await _repository.SaveChangesAsync(
                 cancellationToken);
 
             return workItem.ToResponse();
         }
+
 
         public async Task<bool> UpdateAsync(Guid id, string title, string? description, WorkItemPriority priority, CancellationToken cancellationToken = default)
         {
@@ -195,10 +215,15 @@ namespace FlowOps.Application.Services
             return true;
         }
 
-        public async Task<bool> DeleteAsync(
-            Guid id,
-            CancellationToken cancellationToken = default)
+        public async Task<bool> DeleteAsync(Guid id, Guid changedByUserId, CancellationToken cancellationToken = default)
         {
+            if (changedByUserId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "Changed by user ID cannot be empty.",
+                    nameof(changedByUserId));
+            }
+
             var workItem = await _repository.GetByIdAsync(
                 id,
                 cancellationToken);
@@ -207,6 +232,17 @@ namespace FlowOps.Application.Services
                 return false;
 
             _repository.Delete(workItem);
+
+            var history = new WorkItemHistory(
+                workItem.Id,
+                changedByUserId,
+                WorkItemHistoryAction.Deleted,
+                oldValue: workItem.Title,
+                newValue: null);
+
+            await _repository.AddHistoryAsync(
+                history,
+                cancellationToken);
 
             await _repository.SaveChangesAsync(
                 cancellationToken);

@@ -161,6 +161,15 @@ public class WorkItemRepository : IWorkItemRepository
             cancellationToken);
     }
 
+    public async Task AddHistoryAsync(
+    WorkItemHistory history,
+    CancellationToken cancellationToken = default)
+    {
+        await _context.WorkItemHistories.AddAsync(
+            history,
+            cancellationToken);
+    }
+
     public void Update(WorkItem workItem)
     {
         _context.WorkItems.Update(workItem);
@@ -168,7 +177,7 @@ public class WorkItemRepository : IWorkItemRepository
 
     public void Delete(WorkItem workItem)
     {
-        _context.WorkItems.Remove(workItem);
+        workItem.SoftDelete();
     }
 
     public async Task<int> SaveChangesAsync(
