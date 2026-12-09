@@ -40,18 +40,6 @@ FlowOps is a work item and workflow management system built with ASP.NET Core, P
 - Unit and integration testing
 - Continuous integration with GitHub Actions
 
-## Work Item Lifecycle
-
-Work items can be soft-deleted without removing their database records. Administrators can browse deleted items and restore them to the active list. Audit history preserves creation, deletion and restoration events.
-
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/workitems/deleted` | Admin-only paginated Recycle Bin with optional search |
-| `PATCH /api/workitems/{id}/restore` | Admin-only restoration |
-| `GET /api/workitems/{id}/history` | Retrieve work item audit history |
-
-The Recycle Bin returns `401 Unauthorized` for unauthenticated requests and `403 Forbidden` for authenticated users without the required role. Restoration returns `204 No Content` on success and `409 Conflict` for an already active item.
-
 ## Technology Stack
 
 | Area | Technologies |
