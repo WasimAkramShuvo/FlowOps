@@ -7,7 +7,7 @@
 Clean Architecture · Modern .NET · Automated Testing
 
 [![FlowOps CI](https://github.com/WasimAkramShuvo/FlowOps/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WasimAkramShuvo/FlowOps/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-183%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-198%20passed-brightgreen)
 ![Status](https://img.shields.io/badge/status-in%20development-blue)
 
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
@@ -39,6 +39,7 @@ FlowOps is a work item and workflow management system built with ASP.NET Core, P
 - PostgreSQL persistence and EF Core migrations
 - Unit and integration testing
 - Continuous integration with GitHub Actions
+- Admin dashboard with work item statistics by status, priority and assignment
 
 ## Technology Stack
 
@@ -93,14 +94,14 @@ FlowOps/
 
 ## Testing & Quality Assurance
 
-Latest verified local test run: **183 passed, 0 failed, 0 skipped.**
+Latest verified local test run: **198 passed, 0 failed, 0 skipped.**
 
 | Test suite | Tests |
 | --- | ---: |
 | Domain unit tests | 27 |
-| Application unit tests | 37 |
-| PostgreSQL integration tests | 119 |
-| **Total** | **183** |
+| Application unit tests | 41 |
+| PostgreSQL integration tests | 130 |
+| **Total** | **198** |
 
 Integration tests use Testcontainers to provision a temporary PostgreSQL database in Docker and exercise the API against real database persistence.
 
@@ -134,9 +135,8 @@ GitHub Actions automatically restores dependencies, builds the solution in Relea
 - [x] Work item assignment and My Work Items
 - [x] Audit history and soft deletion
 - [x] Admin-only restoration and Recycle Bin
-- [ ] Further user management features
+- [x] Admin dashboard summary API
 - [ ] Angular frontend
-- [ ] Dashboard and workflow management
 
 ---
 
