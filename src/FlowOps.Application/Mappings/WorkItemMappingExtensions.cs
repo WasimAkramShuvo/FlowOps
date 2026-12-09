@@ -20,5 +20,23 @@ namespace FlowOps.Application.Mappings
                 UpdatedAt = workItem.UpdatedAt
             };
         }
+
+        public static DeletedWorkItemResponse ToDeletedResponse(
+            this WorkItem workItem)
+        {
+            return new DeletedWorkItemResponse
+            {
+                Id = workItem.Id,
+                Title = workItem.Title,
+                Description = workItem.Description,
+                Status = workItem.Status,
+                Priority = workItem.Priority,
+                AssignedToUserId = workItem.AssignedToUserId,
+                CreatedAt = workItem.CreatedAt,
+                UpdatedAt = workItem.UpdatedAt,
+                DeletedAt = workItem.DeletedAt
+            };
+        }
+
     }
 }

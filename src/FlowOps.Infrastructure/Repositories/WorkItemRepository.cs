@@ -139,6 +139,62 @@ public class WorkItemRepository : IWorkItemRepository
             .ToListAsync(cancellationToken);
     }
 
+
+    public async Task<PaginatedResult<WorkItem>> GetDeletedPagedAsync(int pageNumber, int pageSize, string? search = null, CancellationToken cancellationToken = default)
+    {
+        if (pageNumber < 1)
+            throw new ArgumentException(
+                "Page number must be greater than zero.");
+
+        if (pageSize < 1)
+            throw new ArgumentException(
+                "Page size must be greater than zero.");
+
+        IQueryable<WorkItem> query = _context.WorkItems
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(x => x.IsDeleted);
+
+        // Case-insensitive search filtering
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var searchTerm = search.Trim();
+
+            query = query.Where(x =>
+                EF.Functions.ILike(x.Title, $"%{searchTerm}%") ||
+                (x.Description != null &&
+                 EF.Functions.ILike(
+                     x.Description, $"%{searchTerm}%")));
+        }
+
+        // Count deleted records before pagination
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // Calculate pagination offset safely
+        var offset = (long)(pageNumber - 1) * pageSize;
+
+        if (offset > int.MaxValue)
+            throw new ArgumentException(
+                "Pagination offset is too large.");
+
+        // Most recently deleted items first
+        var items = await query
+            .OrderByDescending(x => x.DeletedAt)
+            .ThenBy(x => x.Id)
+            .Skip((int)offset)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PaginatedResult<WorkItem>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
+
     public async Task<WorkItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.WorkItems

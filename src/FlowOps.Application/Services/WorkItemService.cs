@@ -39,6 +39,30 @@ namespace FlowOps.Application.Services
             };
         }
 
+        public async Task<PaginatedResult<DeletedWorkItemResponse>>
+            GetDeletedPagedAsync(
+                WorkItemQueryParameters parameters,
+                CancellationToken cancellationToken = default)
+        {
+            var result = await _repository.GetDeletedPagedAsync(
+                parameters.PageNumber,
+                parameters.PageSize,
+                parameters.Search,
+                cancellationToken);
+
+            return new PaginatedResult<DeletedWorkItemResponse>
+            {
+                Items = result.Items
+                    .Select(item => item.ToDeletedResponse())
+                    .ToList(),
+
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount
+            };
+        }
+
+
         public async Task<PaginatedResult<WorkItemResponse>> GetMyWorkItemsAsync(Guid userId, WorkItemQueryParameters parameters, CancellationToken cancellationToken = default)
         {
             if (userId == Guid.Empty)

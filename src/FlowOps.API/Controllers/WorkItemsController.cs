@@ -78,6 +78,48 @@ public class WorkItemsController : ControllerBase
     }
 
 
+    [HttpGet("deleted")]
+    [Authorize(Roles = RoleNames.Admin)]
+    [ProducesResponseType(
+        typeof(PaginatedResult<DeletedWorkItemResponse>),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<PaginatedResult<DeletedWorkItemResponse>>>
+        GetDeletedPaged(CancellationToken cancellationToken, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+    {
+        if (pageNumber < 1)
+        {
+            return BadRequest(new
+            {
+                message = "PageNumber must be greater than zero."
+            });
+        }
+
+        if (pageSize < 1 || pageSize > 100)
+        {
+            return BadRequest(new
+            {
+                message = "PageSize must be between 1 and 100."
+            });
+        }
+
+        var parameters = new WorkItemQueryParameters
+        {
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            Search = search
+        };
+
+        var result = await _service.GetDeletedPagedAsync(
+            parameters,
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(typeof(PaginatedResult<WorkItemResponse>), StatusCodes.Status200OK)]

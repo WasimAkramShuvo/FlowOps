@@ -40,6 +40,12 @@ public interface IWorkItemRepository
     WorkItemQueryParameters parameters,
     CancellationToken cancellationToken = default);
 
+    Task<PaginatedResult<WorkItem>> GetDeletedPagedAsync(
+    int pageNumber,
+    int pageSize,
+    string? search = null,
+    CancellationToken cancellationToken = default);
+
     Task<bool> ExistsIncludingDeletedAsync(
     Guid workItemId,
     CancellationToken cancellationToken = default);
