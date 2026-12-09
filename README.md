@@ -7,7 +7,7 @@
 Clean Architecture · Modern .NET · Automated Testing
 
 [![FlowOps CI](https://github.com/WasimAkramShuvo/FlowOps/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WasimAkramShuvo/FlowOps/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-56%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-183%20passed-brightgreen)
 ![Status](https://img.shields.io/badge/status-in%20development-blue)
 
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
@@ -26,7 +26,12 @@ FlowOps is a work item and workflow management system built with ASP.NET Core, P
 
 ## Implemented Features
 
-- Work item creation, retrieval, updates and deletion
+- Work item creation, retrieval, updates and soft deletion
+- JWT authentication and role-based authorization
+- Work item assignment and My Work Items
+- Work item audit history with actor and timestamps
+- Admin-only restoration of soft-deleted work items
+- Admin Recycle Bin with pagination, case-insensitive search and latest-deleted-first ordering
 - Status and priority management
 - Pagination, filtering and deterministic sorting
 - Case-insensitive keyword search
@@ -35,11 +40,24 @@ FlowOps is a work item and workflow management system built with ASP.NET Core, P
 - Unit and integration testing
 - Continuous integration with GitHub Actions
 
+## Work Item Lifecycle
+
+Work items can be soft-deleted without removing their database records. Administrators can browse deleted items and restore them to the active list. Audit history preserves creation, deletion and restoration events.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/workitems/deleted` | Admin-only paginated Recycle Bin with optional search |
+| `PATCH /api/workitems/{id}/restore` | Admin-only restoration |
+| `GET /api/workitems/{id}/history` | Retrieve work item audit history |
+
+The Recycle Bin returns `401 Unauthorized` for unauthenticated requests and `403 Forbidden` for authenticated users without the required role. Restoration returns `204 No Content` on success and `409 Conflict` for an already active item.
+
 ## Technology Stack
 
 | Area | Technologies |
 | --- | --- |
 | Backend | C#, .NET 10, ASP.NET Core Web API |
+| Security | JWT Bearer authentication, role-based authorization |
 | Persistence | Entity Framework Core, PostgreSQL |
 | Infrastructure | Docker, Docker Compose |
 | API documentation | Swagger / OpenAPI |
@@ -87,12 +105,14 @@ FlowOps/
 
 ## Testing & Quality Assurance
 
+Latest verified local test run: **183 passed, 0 failed, 0 skipped.**
+
 | Test suite | Tests |
 | --- | ---: |
-| Domain unit tests | 11 |
-| Application unit tests | 15 |
-| PostgreSQL integration tests | 30 |
-| **Total** | **56** |
+| Domain unit tests | 27 |
+| Application unit tests | 37 |
+| PostgreSQL integration tests | 119 |
+| **Total** | **183** |
 
 Integration tests use Testcontainers to provision a temporary PostgreSQL database in Docker and exercise the API against real database persistence.
 
@@ -122,8 +142,11 @@ GitHub Actions automatically restores dependencies, builds the solution in Relea
 - [x] Validation and global exception handling
 - [x] Unit and integration tests
 - [x] GitHub Actions CI
-- [ ] JWT authentication and authorization
-- [ ] User management
+- [x] JWT authentication and role-based authorization
+- [x] Work item assignment and My Work Items
+- [x] Audit history and soft deletion
+- [x] Admin-only restoration and Recycle Bin
+- [ ] Further user management features
 - [ ] Angular frontend
 - [ ] Dashboard and workflow management
 
