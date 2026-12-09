@@ -147,6 +147,15 @@ public class WorkItemRepository : IWorkItemRepository
                 cancellationToken);
     }
 
+    public async Task<WorkItem?> GetByIdIncludingDeletedAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.WorkItems
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(
+                x => x.Id == id,
+                cancellationToken);
+    }
+
     public async Task AddAsync(WorkItem workItem, CancellationToken cancellationToken = default)
     {
         await _context.WorkItems.AddAsync(

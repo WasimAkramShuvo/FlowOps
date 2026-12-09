@@ -115,4 +115,16 @@ public class WorkItem
         DeletedAt = deletedAt;
         UpdatedAt = deletedAt;
     }
+
+    public void Restore()
+    {
+        if (!IsDeleted)
+        {
+            return;
+        }
+
+        IsDeleted = false;
+        DeletedAt = null;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

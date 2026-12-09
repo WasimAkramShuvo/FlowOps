@@ -13,6 +13,10 @@ public interface IWorkItemRepository
         Guid id,
         CancellationToken cancellationToken = default);
 
+    Task<WorkItem?> GetByIdIncludingDeletedAsync(
+    Guid id,
+    CancellationToken cancellationToken = default);
+
     Task AddAsync(
         WorkItem workItem,
         CancellationToken cancellationToken = default);

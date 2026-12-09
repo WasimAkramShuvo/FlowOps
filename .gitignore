@@ -25,3 +25,11 @@ appsettings.Development.local.json
 .idea
 .DS_Store
 Thumbs.db
+
+# Generated test output
+test-output.txt
+TestResults/
+*.trx
+
+# Temporary backup files
+*.tmp

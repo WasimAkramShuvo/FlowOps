@@ -9,6 +9,7 @@
         Assigned = 5,
         Unassigned = 6,
         Reassigned = 7,
-        Deleted = 8
+        Deleted = 8,
+        Restored = 9
     }
 }

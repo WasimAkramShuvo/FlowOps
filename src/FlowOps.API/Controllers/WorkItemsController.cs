@@ -230,6 +230,44 @@ public class WorkItemsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPatch("{id:guid}/restore")]
+    [Authorize(Roles = RoleNames.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Restore(Guid id, CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+
+        if (userId is null)
+            return Unauthorized();
+
+        var result = await _service.RestoreAsync(
+            id,
+            userId.Value,
+            cancellationToken);
+
+        return result switch
+        {
+            RestoreWorkItemResult.Success => NoContent(),
+
+            RestoreWorkItemResult.NotFound => NotFound(),
+
+            RestoreWorkItemResult.AlreadyActive => Conflict(
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Work item is already active.",
+                    Detail = "Only deleted work items can be restored."
+                }),
+
+            _ => throw new InvalidOperationException(
+                "Unexpected work item restore result.")
+        };
+    }
+
 
     [HttpPut("{id:guid}/assignment")]
     [Authorize(Roles = RoleNames.Admin + "," + RoleNames.Manager)]

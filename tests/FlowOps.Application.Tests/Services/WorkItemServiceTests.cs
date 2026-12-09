@@ -958,5 +958,28 @@ namespace FlowOps.Application.Tests.Services
                     Assert.Null(item.NewValue);
                 });
         }
+
+        [Fact]
+        public async Task RestoreAsync_Should_Throw_When_ChangedByUserId_Is_Empty()
+        {
+            // Arrange
+            var repositoryMock = new Mock<IWorkItemRepository>();
+
+            var workItemId = Guid.NewGuid();
+            var changedByUserId = Guid.Empty;
+
+            var service = CreateService(repositoryMock);
+
+            // Act
+            var exception = await Assert.ThrowsAsync<ArgumentException>(
+                () => service.RestoreAsync(
+                    workItemId,
+                    changedByUserId));
+
+            // Assert
+            Assert.Equal("changedByUserId", exception.ParamName);
+
+            repositoryMock.VerifyNoOtherCalls();
+        }
     }
 }

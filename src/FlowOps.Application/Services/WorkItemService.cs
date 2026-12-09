@@ -277,5 +277,48 @@ namespace FlowOps.Application.Services
 
             return true;
         }
+
+        public async Task<RestoreWorkItemResult> RestoreAsync(Guid id, Guid changedByUserId, CancellationToken cancellationToken = default)
+        {
+            if (changedByUserId == Guid.Empty)
+            {
+                throw new ArgumentException(
+                    "Changed by user ID cannot be empty.",
+                    nameof(changedByUserId));
+            }
+
+            var workItem =
+                await _repository.GetByIdIncludingDeletedAsync(
+                    id,
+                    cancellationToken);
+
+            if (workItem is null)
+            {
+                return RestoreWorkItemResult.NotFound;
+            }
+
+            if (!workItem.IsDeleted)
+            {
+                return RestoreWorkItemResult.AlreadyActive;
+            }
+
+            workItem.Restore();
+
+            var history = new WorkItemHistory(
+                workItem.Id,
+                changedByUserId,
+                WorkItemHistoryAction.Restored,
+                null,
+                workItem.Title);
+
+            await _repository.AddHistoryAsync(
+                history,
+                cancellationToken);
+
+            await _repository.SaveChangesAsync(
+                cancellationToken);
+
+            return RestoreWorkItemResult.Success;
+        }
     }
 }

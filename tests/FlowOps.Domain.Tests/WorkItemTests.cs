@@ -229,5 +229,90 @@ namespace FlowOps.Domain.Tests
                 originalUpdatedAt,
                 workItem.UpdatedAt);
         }
+
+        [Fact]
+        public void Restore_Should_Set_IsDeleted_To_False()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Restore testing",
+                "Testing work item restoration",
+                WorkItemPriority.Medium);
+
+            workItem.SoftDelete();
+
+            // Act
+            workItem.Restore();
+
+            // Assert
+            Assert.False(workItem.IsDeleted);
+        }
+
+        [Fact]
+        public void Restore_Should_Clear_DeletedAt()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Restore testing",
+                "Testing deletion timestamp",
+                WorkItemPriority.Medium);
+
+            workItem.SoftDelete();
+
+            Assert.NotNull(workItem.DeletedAt);
+
+            // Act
+            workItem.Restore();
+
+            // Assert
+            Assert.Null(workItem.DeletedAt);
+        }
+
+        [Fact]
+        public void Restore_Should_Update_UpdatedAt()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Restore testing",
+                "Testing modification timestamp",
+                WorkItemPriority.Medium);
+
+            workItem.SoftDelete();
+
+            var beforeRestore = DateTime.UtcNow;
+
+            // Act
+            workItem.Restore();
+
+            var afterRestore = DateTime.UtcNow;
+
+            // Assert
+            Assert.NotNull(workItem.UpdatedAt);
+
+            Assert.InRange(
+                workItem.UpdatedAt!.Value,
+                beforeRestore,
+                afterRestore);
+        }
+
+        [Fact]
+        public void Restore_Should_Do_Nothing_When_Already_Active()
+        {
+            // Arrange
+            var workItem = new WorkItem(
+                "Active work item",
+                "Testing restoration of active work item",
+                WorkItemPriority.Medium);
+
+            var originalUpdatedAt = workItem.UpdatedAt;
+
+            // Act
+            workItem.Restore();
+
+            // Assert
+            Assert.False(workItem.IsDeleted);
+            Assert.Null(workItem.DeletedAt);
+            Assert.Equal(originalUpdatedAt, workItem.UpdatedAt);
+        }
     }
 }
