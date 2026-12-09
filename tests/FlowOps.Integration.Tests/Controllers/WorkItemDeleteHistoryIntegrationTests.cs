@@ -74,18 +74,18 @@ public class WorkItemDeleteHistoryIntegrationTests
         Assert.Equal(2, histories.Count);
 
         var createdHistory = Assert.Single(
-            histories.Where(history =>
-                history.Action ==
-                WorkItemHistoryAction.Created));
+            histories,
+            history => history.Action ==
+                WorkItemHistoryAction.Created);
 
         Assert.Equal(
             creatorUserId,
             createdHistory.ChangedByUserId);
 
         var deletedHistory = Assert.Single(
-            histories.Where(history =>
-                history.Action ==
-                WorkItemHistoryAction.Deleted));
+            histories,
+            history => history.Action ==
+                WorkItemHistoryAction.Deleted);
 
         Assert.Equal(
             workItem.Id,

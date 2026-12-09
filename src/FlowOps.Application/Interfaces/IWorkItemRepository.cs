@@ -1,4 +1,5 @@
 ﻿using FlowOps.Application.Common;
+using FlowOps.Application.DTOs.Dashboard;
 using FlowOps.Application.Queries;
 using FlowOps.Domain.Entities;
 
@@ -48,5 +49,8 @@ public interface IWorkItemRepository
 
     Task<bool> ExistsIncludingDeletedAsync(
     Guid workItemId,
+    CancellationToken cancellationToken = default);
+
+    Task<DashboardSummaryResponse> GetDashboardSummaryAsync(
     CancellationToken cancellationToken = default);
 }

@@ -20,12 +20,11 @@ public class CustomWebApplicationFactory
     : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgresContainer =
-        new PostgreSqlBuilder()
-            .WithImage("postgres:16-alpine")
-            .WithDatabase("flowops_test")
-            .WithUsername("postgres")
-            .WithPassword("postgres")
-            .Build();
+    new PostgreSqlBuilder("postgres:16-alpine")
+        .WithDatabase("flowops_test")
+        .WithUsername("postgres")
+        .WithPassword("postgres")
+        .Build();
 
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)

@@ -463,8 +463,8 @@ public class WorkItemRestoreIntegrationTests
         Assert.Equal(3, histories.Count);
 
         Assert.Single(
-            histories.Where(
-                x => x.Action == WorkItemHistoryAction.Restored));
+            histories,
+            x => x.Action == WorkItemHistoryAction.Restored);
 
         Assert.Equal(
             originalHistories.Select(x => x.Id).ToArray(),

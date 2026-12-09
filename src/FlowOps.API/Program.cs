@@ -1,4 +1,5 @@
 using FlowOps.API.ExceptionHandling;
+using FlowOps.Application.Interfaces;
 using FlowOps.Application.Services;
 using FlowOps.Infrastructure;
 using FlowOps.Infrastructure.Authentication;
@@ -16,6 +17,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // Application Services
 builder.Services.AddScoped<WorkItemService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 // Controllers
 builder.Services.AddControllers();

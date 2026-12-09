@@ -1,7 +1,9 @@
 ﻿using FlowOps.Application.Common;
+using FlowOps.Application.DTOs.Dashboard;
 using FlowOps.Application.Interfaces;
 using FlowOps.Application.Queries;
 using FlowOps.Domain.Entities;
+using FlowOps.Domain.Enums;
 using FlowOps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -139,6 +141,50 @@ public class WorkItemRepository : IWorkItemRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<DashboardSummaryResponse> GetDashboardSummaryAsync(CancellationToken cancellationToken = default)
+    {
+        var summary = await _context.WorkItems
+            .AsNoTracking()
+            .Where(x => !x.IsDeleted)
+            .GroupBy(x => 1)
+            .Select(g => new DashboardSummaryResponse
+            {
+                TotalWorkItems = g.Count(),
+
+                TodoCount = g.Count(x =>
+                    x.Status == WorkItemStatus.Todo),
+
+                InProgressCount = g.Count(x =>
+                    x.Status == WorkItemStatus.InProgress),
+
+                CompletedCount = g.Count(x =>
+                    x.Status == WorkItemStatus.Completed),
+
+                CancelledCount = g.Count(x =>
+                    x.Status == WorkItemStatus.Cancelled),
+
+                LowPriorityCount = g.Count(x =>
+                    x.Priority == WorkItemPriority.Low),
+
+                MediumPriorityCount = g.Count(x =>
+                    x.Priority == WorkItemPriority.Medium),
+
+                HighPriorityCount = g.Count(x =>
+                    x.Priority == WorkItemPriority.High),
+
+                CriticalPriorityCount = g.Count(x =>
+                    x.Priority == WorkItemPriority.Critical),
+
+                AssignedCount = g.Count(x =>
+                    x.AssignedToUserId != null),
+
+                UnassignedCount = g.Count(x =>
+                    x.AssignedToUserId == null)
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return summary ?? new DashboardSummaryResponse();
+    }
 
     public async Task<PaginatedResult<WorkItem>> GetDeletedPagedAsync(int pageNumber, int pageSize, string? search = null, CancellationToken cancellationToken = default)
     {
