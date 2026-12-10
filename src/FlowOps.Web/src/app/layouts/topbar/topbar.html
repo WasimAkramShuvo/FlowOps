@@ -1,0 +1,50 @@
+<header class="topbar">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+
+    <svg class="workspace-icon"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.7"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+
+      <path d="m3 10 9-7 9 7" />
+      <path d="M5 9v11h14V9" />
+      <path d="M9 20v-7h6v7" />
+    </svg>
+
+    <span class="breadcrumb-root">
+      Workspace
+    </span>
+
+    <svg class="breadcrumb-separator"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+
+    <span class="breadcrumb-current"
+          aria-current="page">
+
+      {{ pageTitle() }}
+
+    </span>
+
+  </nav>
+
+  <div class="topbar-actions">
+
+    <app-theme-switcher />
+
+  </div>
+
+</header>

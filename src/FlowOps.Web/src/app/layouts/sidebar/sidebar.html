@@ -1,0 +1,111 @@
+<div class="sidebar">
+  <a class="brand" routerLink="/dashboard">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <rect x="3" y="3" width="6" height="6" rx="1.5" />
+        <rect x="15" y="15" width="6" height="6" rx="1.5" />
+        <path d="M6 9v6a3 3 0 0 0 3 3h6" />
+        <path d="M12 6h6v6" />
+        <path d="m15 9 3 3 3-3" />
+      </svg>
+    </span>
+
+    <span class="brand-text">
+      <span class="brand-name">FlowOps</span>
+      <span class="brand-description">Workspace management</span>
+    </span>
+  </a>
+
+  <nav class="navigation" aria-label="Main navigation">
+    <section class="navigation-group">
+      <h2 class="group-label">Workspace</h2>
+
+      @for (item of workspaceItems; track item.route) {
+      <ng-container *ngTemplateOutlet="navigationItem; context: { $implicit: item }">
+      </ng-container>
+      }
+    </section>
+
+    <section class="navigation-group">
+      <h2 class="group-label">Administration</h2>
+
+      @for (item of administrationItems; track item.route) {
+      <ng-container *ngTemplateOutlet="navigationItem; context: { $implicit: item }">
+      </ng-container>
+      }
+    </section>
+  </nav>
+
+  <footer class="sidebar-footer">
+    <span class="workspace-indicator"></span>
+    <div>
+      <span class="footer-title">FlowOps Workspace</span>
+      <span class="footer-description">Development version</span>
+    </div>
+  </footer>
+</div>
+
+<ng-template #navigationItem let-item>
+  @if (item.available) {
+  <a class="navigation-link"
+     [routerLink]="item.route"
+     routerLinkActive="active"
+     ariaCurrentWhenActive="page">
+    <ng-container *ngTemplateOutlet="navigationIcon; context: { $implicit: item.icon }">
+    </ng-container>
+    <span>{{ item.label }}</span>
+  </a>
+  } @else {
+  <span class="navigation-link unavailable"
+        aria-disabled="true"
+        title="Coming soon">
+    <ng-container *ngTemplateOutlet="navigationIcon; context: { $implicit: item.icon }">
+    </ng-container>
+    <span>{{ item.label }}</span>
+  </span>
+  }
+</ng-template>
+
+<ng-template #navigationIcon let-icon>
+  <svg class="navigation-icon"
+       viewBox="0 0 24 24"
+       fill="none"
+       stroke="currentColor"
+       stroke-width="1.7"
+       stroke-linecap="round"
+       stroke-linejoin="round"
+       aria-hidden="true">
+    @switch (icon) {
+    @case ('dashboard') {
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    }
+    @case ('work-items') {
+    <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+    <path d="m3 12 9 5 9-5" />
+    <path d="m3 16 9 5 9-5" />
+    }
+    @case ('my-work') {
+    <path d="m3 6 2 2 4-4M11 6h10" />
+    <path d="m3 12 2 2 4-4M11 12h10" />
+    <path d="m3 18 2 2 4-4M11 18h10" />
+    }
+    @case ('users') {
+    <circle cx="9" cy="8" r="3" />
+    <path d="M3 20v-2a6 6 0 0 1 12 0v2" />
+    <path d="M16 5a3 3 0 0 1 0 6" />
+    <path d="M17 14a5 5 0 0 1 4 5v1" />
+    }
+    @case ('recycle-bin') {
+    <path d="M3 6h18M9 6V3h6v3" />
+    <path d="m5 6 1 15h12l1-15" />
+    <path d="M10 10v7M14 10v7" />
+    }
+    }
+  </svg>
+</ng-template>
